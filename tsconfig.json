@@ -2,5 +2,57 @@
   "extends": "./tsconfig.base.json",
   "compileOnSave": false,
   "files": [],
-  "references": []
+  "references": [
+    {
+      "path": "./apps/frontend-e2e"
+    },
+    {
+      "path": "./apps/frontend"
+    },
+    {
+      "path": "./apps/api-gateway-e2e"
+    },
+    {
+      "path": "./apps/api-gateway"
+    },
+    {
+      "path": "./apps/auth-service-e2e"
+    },
+    {
+      "path": "./apps/auth-service"
+    },
+    {
+      "path": "./apps/chat-service-e2e"
+    },
+    {
+      "path": "./apps/chat-service"
+    },
+    {
+      "path": "./apps/docs-service-e2e"
+    },
+    {
+      "path": "./apps/docs-service"
+    },
+    {
+      "path": "./apps/notification-service-e2e"
+    },
+    {
+      "path": "./apps/notification-service"
+    },
+    {
+      "path": "./apps/search-service-e2e"
+    },
+    {
+      "path": "./apps/search-service"
+    },
+    {
+      "path": "./libs/shared-types"
+    },
+    {
+      "path": "./libs/ui-components"
+    },
+    {
+      "path": "./libs/backend-utils"
+    }
+  ]
 }

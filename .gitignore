@@ -42,3 +42,18 @@ Thumbs.db
 .nx/workspace-data
 .cursor/rules/nx-rules.mdc
 .github/instructions/nx.instructions.md
+
+vite.config.*.timestamp*
+vitest.config.*.timestamp*
+test-output
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Database data
+postgres_data/
+mongo_data/
+redis_data/
+opensearch_data/

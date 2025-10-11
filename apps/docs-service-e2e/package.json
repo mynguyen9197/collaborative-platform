@@ -1,0 +1,27 @@
+{
+  "name": "@collaborative-platform/docs-service-e2e",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "name": "docs-service-e2e",
+    "implicitDependencies": [
+      "docs-service"
+    ],
+    "targets": {
+      "e2e": {
+        "executor": "@nx/jest:jest",
+        "outputs": [
+          "{projectRoot}/test-output/jest/coverage"
+        ],
+        "options": {
+          "jestConfig": "apps/docs-service-e2e/jest.config.ts",
+          "passWithNoTests": true
+        },
+        "dependsOn": [
+          "docs-service:build",
+          "docs-service:serve"
+        ]
+      }
+    }
+  }
+}
