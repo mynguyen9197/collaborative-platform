@@ -10,6 +10,7 @@ import databaseConfig from './config/database.config';
   imports: [ // loads environment variables
     ConfigModule.forRoot({
       isGlobal: true, // makes ConfigModule available globally
+      envFilePath: process.cwd() + '/.env', // Use process.cwd() to get the root directory
       load: [databaseConfig],
     }),
     TypeOrmModule.forRootAsync({ // sets up database connection using config

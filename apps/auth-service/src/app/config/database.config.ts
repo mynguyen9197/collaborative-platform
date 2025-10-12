@@ -1,5 +1,6 @@
 import { registerAs } from '@nestjs/config';
 import { DataSource, DataSourceOptions } from 'typeorm';
+import { RefreshToken, User } from '../entities';
 
 const config = {
   type: 'postgres',
@@ -8,10 +9,10 @@ const config = {
   username: process.env.DB_USERNAME || 'postgres',
   password: process.env.DB_PASSWORD || 'postgres',
   database: process.env.DB_NAME || 'authdb',
-  entities: [__dirname + '/../**/*.entity{.ts,.js}'],
+  entities: [User, RefreshToken],
   migrations: [__dirname + '/../migrations/*{.ts,.js}'],
   synchronize: process.env.NODE_ENV !== 'production', // Auto-sync in development
-  logging: process.env.NODE_ENV === 'development',
+  logging: "all",
 };
 
 export default registerAs('database', () => config);

@@ -11,9 +11,9 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
     private authService: AuthService,
   ) {
     super({
-      clientID: configService.get('GOOGLE_CLIENT_ID'),
-      clientSecret: configService.get('GOOGLE_CLIENT_SECRET'),
-      callbackURL: configService.get('GOOGLE_CALLBACK_URL') || 'http://localhost:3001/api/auth/google/callback',
+      clientID: configService.get<string>('GOOGLE_CLIENT_ID'),
+      clientSecret: configService.get<string>('GOOGLE_CLIENT_SECRET'),
+      callbackURL: configService.get<string>('GOOGLE_CALLBACK_URL'),
       scope: ['email', 'profile'],
     });
   }
@@ -24,22 +24,16 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
     profile: any,
     done: VerifyCallback,
   ): Promise<any> {
-    try {
-      const { id, name, emails, photos } = profile;
-      
-      const userPayload = {
-        providerId: id,
-        email: emails[0].value,
-        firstName: name.givenName,
-        lastName: name.familyName,
-        avatar: photos[0]?.value,
-        accessToken,
-      };
+    const { id, emails, displayName, photos } = profile;
 
-      const user = await this.authService.validateOAuthUser(userPayload, 'google');
-      done(null, user);
-    } catch (error) {
-      done(error, null);
-    }
+    const user = await this.authService.validateOAuthUser({
+      oauthId: id,
+      email: emails[0].value,
+      fullName: displayName,
+      avatarUrl: photos[0]?.value,
+      provider: 'google',
+    });
+
+    done(null, user);
   }
 }

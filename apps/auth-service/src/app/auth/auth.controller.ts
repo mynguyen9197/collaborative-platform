@@ -2,18 +2,21 @@ import {
   Controller,
   Post,
   Body,
+  UseGuards,
+  Get,
+  Req,
+  Res,
   HttpCode,
   HttpStatus,
-  UseGuards,
-  Request,
-  Get,
-  Res,
 } from '@nestjs/common';
-import { AuthGuard } from '@nestjs/passport';
-import { Response } from 'express';
+import { Request, Response } from 'express';
 import { AuthService } from './auth.service';
-import { RegisterDto, LoginDto } from '../dto/auth.dto';
+import { RegisterDto, RefreshTokenDto } from '../dto/auth.dto';
+import { GithubAuthGuard } from '../guards/github-auth.guard';
+import { GoogleAuthGuard } from '../guards/google-auth.guard';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
+import { JwtRefreshGuard } from '../guards/jwt-refresh.guard';
+import { LocalAuthGuard } from '../guards/local-auth.guard';
 
 @Controller('auth')
 export class AuthController {
@@ -24,74 +27,70 @@ export class AuthController {
     return this.authService.register(registerDto);
   }
 
+  @UseGuards(LocalAuthGuard)
   @Post('login')
   @HttpCode(HttpStatus.OK)
-  async login(@Body() loginDto: LoginDto) {
-    return this.authService.login(loginDto);
+  async login(@Req() req: Request) {
+    return this.authService.login(req.user as any);
   }
 
+  @UseGuards(JwtRefreshGuard)
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
-  async refreshTokens(@Body() body: { refresh_token: string, user_id: string }) {
-    return this.authService.refreshTokens(body.user_id, body.refresh_token);
+  async refresh(@Body() refreshTokenDto: RefreshTokenDto) {
+    return this.authService.refreshToken(refreshTokenDto.refreshToken);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Post('logout')
-  @UseGuards(JwtAuthGuard)
-  @HttpCode(HttpStatus.NO_CONTENT)
-  async logout(@Request() req) {
-    await this.authService.logout(req.user.id);
+  @HttpCode(HttpStatus.OK)
+  async logout(@Body() body: { refreshToken: string }) {
+    await this.authService.logout(body.refreshToken);
+    return { message: 'Logged out successfully' };
   }
 
-  @Get('profile')
   @UseGuards(JwtAuthGuard)
-  async getProfile(@Request() req) {
-    return req.user;
+  @Get('me')
+  async getCurrentUser(@Req() req: Request) {
+    const user = req.user as any;
+    return this.authService.getCurrentUser(user.id);
   }
 
-  @Get('verify')
-  @UseGuards(JwtAuthGuard)
-  async verifyToken(@Request() req) {
-    return { valid: true, user: req.user };
-  }
-
-  // Google OAuth routes
+  // Google OAuth
   @Get('google')
-  @UseGuards(AuthGuard('google'))
+  @UseGuards(GoogleAuthGuard)
   async googleAuth() {
-    // Initiates Google OAuth flow
+    // Redirects to Google
   }
 
   @Get('google/callback')
-  @UseGuards(AuthGuard('google'))
-  async googleCallback(@Request() req, @Res() res: any) {
-    // Handle successful Google OAuth
-    const result = req.user;
+  @UseGuards(GoogleAuthGuard)
+  async googleAuthCallback(@Req() req: Request, @Res() res: Response) {
+    const authResponse = await this.authService.login(req.user as any);
     
-    // In production, redirect to frontend with tokens
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:4200';
-    const redirectUrl = `${frontendUrl}/auth/callback?token=${result.access_token}&refresh=${result.refresh_token}`;
-    
-    res.redirect(redirectUrl);
+    // Redirect to frontend with tokens
+    const frontendUrl = this.authService['configService'].get('FRONTEND_URL');
+    res.redirect(
+      `${frontendUrl}/auth/callback?accessToken=${authResponse.accessToken}&refreshToken=${authResponse.refreshToken}`
+    );
   }
 
-  // GitHub OAuth routes
+  // GitHub OAuth
   @Get('github')
-  @UseGuards(AuthGuard('github'))
+  @UseGuards(GithubAuthGuard)
   async githubAuth() {
-    // Initiates GitHub OAuth flow
+    // Redirects to GitHub
   }
 
   @Get('github/callback')
-  @UseGuards(AuthGuard('github'))
-  async githubCallback(@Request() req, @Res() res: any) {
-    // Handle successful GitHub OAuth
-    const result = req.user;
+  @UseGuards(GithubAuthGuard)
+  async githubAuthCallback(@Req() req: Request, @Res() res: Response) {
+    const authResponse = await this.authService.login(req.user as any);
     
-    // In production, redirect to frontend with tokens
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:4200';
-    const redirectUrl = `${frontendUrl}/auth/callback?token=${result.access_token}&refresh=${result.refresh_token}`;
-    
-    res.redirect(redirectUrl);
+    // Redirect to frontend with tokens
+    const frontendUrl = this.authService['configService'].get('FRONTEND_URL');
+    res.redirect(
+      `${frontendUrl}/auth/callback?accessToken=${authResponse.accessToken}&refreshToken=${authResponse.refreshToken}`
+    );
   }
 }

@@ -5,15 +5,15 @@ import { Strategy } from 'passport-github2';
 import { AuthService } from '../auth/auth.service';
 
 @Injectable()
-export class GitHubStrategy extends PassportStrategy(Strategy, 'github') {
+export class GithubStrategy extends PassportStrategy(Strategy, 'github') {
   constructor(
     private configService: ConfigService,
     private authService: AuthService,
   ) {
     super({
-      clientID: configService.get('GITHUB_CLIENT_ID'),
-      clientSecret: configService.get('GITHUB_CLIENT_SECRET'),
-      callbackURL: configService.get('GITHUB_CALLBACK_URL') || 'http://localhost:3001/api/auth/github/callback',
+      clientID: configService.get<string>('GITHUB_CLIENT_ID'),
+      clientSecret: configService.get<string>('GITHUB_CLIENT_SECRET'),
+      callbackURL: configService.get<string>('GITHUB_CALLBACK_URL'),
       scope: ['user:email'],
     });
   }
@@ -22,29 +22,18 @@ export class GitHubStrategy extends PassportStrategy(Strategy, 'github') {
     accessToken: string,
     refreshToken: string,
     profile: any,
+    done: Function,
   ): Promise<any> {
-    try {
-      const { id, username, displayName, emails, photos } = profile;
-      
-      // GitHub might not always return name parts, so we parse displayName
-      const fullName = displayName || username || '';
-      const nameParts = fullName.split(' ');
-      const firstName = nameParts[0] || username;
-      const lastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : '';
+    const { id, username, emails, displayName, photos } = profile;
 
-      const userPayload = {
-        providerId: id.toString(),
-        email: emails?.[0]?.value || `${username}@github.local`, // Fallback email
-        firstName,
-        lastName,
-        avatar: photos?.[0]?.value,
-        accessToken,
-      };
+    const user = await this.authService.validateOAuthUser({
+      oauthId: id,
+      email: emails[0].value,
+      fullName: displayName || username,
+      avatarUrl: photos[0]?.value,
+      provider: 'github',
+    });
 
-      const user = await this.authService.validateOAuthUser(userPayload, 'github');
-      return user;
-    } catch (error) {
-      throw error;
-    }
+    done(null, user);
   }
 }

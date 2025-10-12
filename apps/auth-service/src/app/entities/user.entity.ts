@@ -1,17 +1,14 @@
+// apps/auth-service/src/app/entities/user.entity.ts
 import {
   Entity,
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
   UpdateDateColumn,
-  Index,
+  OneToMany,
 } from 'typeorm';
-
-export enum AuthProvider {
-  LOCAL = 'local',
-  GOOGLE = 'google',
-  GITHUB = 'github',
-}
+import { Exclude } from 'class-transformer';
+import { RefreshToken } from './refresh-token.entity';
 
 @Entity('users')
 export class User {
@@ -19,48 +16,29 @@ export class User {
   id: string;
 
   @Column({ unique: true })
-  @Index()
   email: string;
 
   @Column({ nullable: true })
-  password: string; // Nullable for OAuth users
+  @Exclude() // Don't send password in responses
+  passwordHash: string;
 
   @Column()
-  firstName: string;
-
-  @Column()
-  lastName: string;
+  fullName: string;
 
   @Column({ nullable: true })
-  avatar: string;
-
-  @Column({
-    type: 'enum',
-    enum: AuthProvider,
-    default: AuthProvider.LOCAL,
-  })
-  provider: AuthProvider;
+  avatarUrl: string;
 
   @Column({ nullable: true })
-  providerId: string; // For OAuth providers (Google ID, GitHub ID, etc.)
+  oauthProvider: string; // 'google', 'github', null
 
-  @Column({ default: true })
-  isActive: boolean;
+  @Column({ nullable: true })
+  oauthId: string;
 
   @Column({ default: false })
   emailVerified: boolean;
 
-  @Column({ nullable: true })
-  emailVerificationToken: string;
-
-  @Column({ nullable: true })
-  passwordResetToken: string;
-
-  @Column({ nullable: true })
-  passwordResetExpires: Date;
-
-  @Column({ nullable: true })
-  refreshToken: string;
+  @Column({ default: true })
+  isActive: boolean;
 
   @CreateDateColumn()
   createdAt: Date;
@@ -68,14 +46,6 @@ export class User {
   @UpdateDateColumn()
   updatedAt: Date;
 
-  // Virtual property for full name
-  get fullName(): string {
-    return `${this.firstName} ${this.lastName}`;
-  }
-
-  // Method to convert to safe object (without sensitive data)
-  toSafeObject() {
-    const { password, refreshToken, emailVerificationToken, passwordResetToken, ...safeUser } = this;
-    return safeUser;
-  }
+  @OneToMany(() => RefreshToken, (token) => token.user)
+  refreshTokens: RefreshToken[];
 }

@@ -125,6 +125,57 @@ collaborative-platform/
 
 ---
 
+## ⚙️ Environment Configuration
+
+All environment variables are centralized in the root `.env` file for easy management across all microservices.
+
+### Setup Environment Variables
+```bash
+# 1. Copy the example environment file
+cp .env.example .env
+
+# 2. Edit .env with your actual values
+# Key variables to configure:
+# - JWT_SECRET (change from default)
+# - Database credentials (if different)
+# - OAuth client IDs & secrets (for Google/GitHub login)
+# - Email service credentials (for notifications)
+```
+
+### Key Environment Variables
+```bash
+# Database Configuration
+DB_HOST=localhost
+DB_PORT=5432
+DB_USERNAME=postgres  
+DB_PASSWORD=postgres
+DB_NAME=authdb
+
+# JWT Configuration  
+JWT_SECRET=your-super-secret-jwt-key-change-in-production
+JWT_EXPIRES_IN=15m
+
+# OAuth (Get these from Google/GitHub)
+GOOGLE_CLIENT_ID=your-google-client-id
+GOOGLE_CLIENT_SECRET=your-google-client-secret
+GITHUB_CLIENT_ID=your-github-client-id
+GITHUB_CLIENT_SECRET=your-github-client-secret
+
+# Service Ports
+AUTH_SERVICE_PORT=3001
+API_GATEWAY_PORT=3000
+CHAT_SERVICE_PORT=3002
+# ... etc
+```
+
+### Why Centralized Environment?
+- ✅ **Single source of truth** - All services read from one place
+- ✅ **Easier deployment** - One file to manage across environments  
+- ✅ **Shared database connections** - Multiple services can use same DB
+- ✅ **Consistent configuration** - No duplicate environment files
+
+---
+
 ## 🚀 Quick Start Commands
 
 ### Start Development

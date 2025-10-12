@@ -5,23 +5,14 @@ export class RegisterDto {
   email: string;
 
   @IsString()
-  @MinLength(8, { message: 'Password must be at least 8 characters long' })
-  @MaxLength(128)
+  @MinLength(8)
+  @MaxLength(100)
   password: string;
 
   @IsString()
   @MinLength(2)
-  @MaxLength(50)
-  firstName: string;
-
-  @IsString()
-  @MinLength(2)
-  @MaxLength(50)
-  lastName: string;
-
-  @IsOptional()
-  @IsString()
-  avatar?: string;
+  @MaxLength(100)
+  fullName: string;
 }
 
 export class LoginDto {
@@ -34,20 +25,19 @@ export class LoginDto {
 }
 
 export class AuthResponseDto {
-  access_token: string;
-  refresh_token: string;
+  accessToken: string;
+  refreshToken: string;
   user: {
     id: string;
     email: string;
-    firstName: string;
-    lastName: string;
-    avatar?: string;
+    fullName: string;
+    avatarUrl: string | null;
   };
 }
 
 export class RefreshTokenDto {
   @IsString()
-  refresh_token: string;
+  refreshToken: string;
 }
 
 export class ChangePasswordDto {
